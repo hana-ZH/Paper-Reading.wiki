@@ -18,52 +18,26 @@
 图中w代表工人，r代表请求者，请求者只能和工人相连，而不能请求者和请求者连接或者是工人和工人连接，图中请求者和工人之间的边上有权重--直接信任DT。
 
 ***直接信任（Direct Trust，DT）：表示直接相连的工人与请求者之间的信任关系，即请求者发布的所有任务中，工人的答案采纳率。***
+![DT值计算公式](https://github.com/hana-ZH/Paper-Reading/blob/master/paper2/DT值.png)
+
 例如，如果工人w1向请求者r3提交了5个答案，其中只有3个答案被r3所采纳，那么两者之间的DT值就是3/5。也就是说它代表的是w1相对与r3的一个答案采纳率。
 
 总的来说众包信任网络就是由请求者和工人以及他们之间的直接信任关系所组成的网络。
 
-A. Crowdsourcing Trust Network (CTN)
-A worker links to a requester if the worker has submitted one or more answers in the HITs published by the requester. On each edge that links such a worker and a requester, we calculate the answer approval rate to reflect the Direct Trust (DT) between them.
-如果工人在请求者发布的HITs下提交了答案，则该工人和请求者之间存在链接。DT（直接信任）表示一个工人和一个请求者之间的直接信任关系，它代表了工人提交给改请求者答案的接受率。（请求者不一定接收工人的答案）
+## 三类同伙
+在概要中我们了解到基于声誉的防御方法和基于验证的防御方法不适用于垃圾工人勾结同伙提升声誉的情况，那么在众包信任网络中，哪些参与者称得上是垃圾工人的同伙呢？
 
+我们知道众包平台中参与者主要分为请求者和工人两种角色，为了刻画垃圾工人的同伙，本文又将请求者细分为：诚实请求者、灰色请求者、垃圾请求者，将工人又细分为诚实工人、灰色工人、垃圾工人。其中，垃圾请求者、灰色请求者和灰色工人就是论文所说的同伙。
 
+> 灰色任务：事先将答案透露给垃圾工人的任务
 
+* **垃圾请求者**：只发布灰色任务，帮助垃圾工人获得好声誉的请求者；
+* **灰色请求者**：既发布灰色任务又发布普通任务，在普通任务中表现为诚实请求者，在灰色任务中帮助垃圾工人提升声誉；
+* **灰色工人**：在普通任务中表现为诚实工人，而在灰色任务中伙同垃圾请求者和灰色请求者提升垃圾工人的声誉。
 
+简单来说，垃圾请求者发布的所有任务都是事先确定了答案的，他们将答案透露给了垃圾工人或灰色工人，并且只采纳这两类工人的答案，而对其他工人的答案不予理睬，以此提升垃圾工人与垃圾请求者之间的DT值，达到提升声誉的目的。
 
-
-
-CTN的例子：这是一个众包信任网络，w代表工人，r代表请求者，节点之间的边DT表示工人提交给请求者所有答案的采纳率。
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-B. Three Types of Accomplices in a CTN
-刚刚提到基于信誉的防御和基于验证的防御，在面对垃圾工人勾结同伙提升信誉的情况下不适用。那么众包平台上哪些用户可以称为垃圾工人的同伙呢？在CTN中有三种类型的同伙：Spam Requester、Grey Requester、Grey Worker。
-
-1）Spam Requester: A spam requester is the one who only publishes shadow HITs to assist spam workers to obtain good reputations. 
-shadow HITs指的是：预先把答案给垃圾工作者的众包任务
-Spam Requester：只发布shadow任务帮助垃圾工人获得好声誉的请求者。
-
-2）Grey Requester: A grey requester is the one who publishes both ordinary HITs and shadow HITs. In general HITs, a grey requester behaves as an honest requester. While, in shadow HITs, a grey requester boosts spam workers’s reputations. 
-Grey Requester：既发布shadow任务又发布普通任务，在普通任务中表现为诚实请求者，在shadow任务中帮助垃圾工人提升声誉。
-
-3）Grey Worker: A grey worker behaves as an honest worker in the HITs published by honest requesters, but colludes with spam requesters and grey requesters in shadow HITs.Consequently, an honest requester may connect to a spam worker via a grey worker.
-Grey Worker：在诚实请求者发布的任务中表现为诚实工人，而在shadow任务中伙同垃圾请求者和灰色请求者提升垃圾工人的声誉。总的来说，一个城市请求者或许会通过一个灰色工人与垃圾工人间接链接。
+## 三类威胁
 
 C. Three Threat Patterns in Crowdsourcing
 根据上面分析的三类同伙，本文提出了三种威胁模型。
