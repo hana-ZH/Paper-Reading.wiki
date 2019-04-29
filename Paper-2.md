@@ -1,3 +1,4 @@
+**CrowdDefense: A Trust Vector based Threat Defense Model in Crowdsourcing Environments**
 # 概要
 众包平台的参与者主要分为请求者和工人两种角色，其中请求者负责发布任务，工人负责完成任务。在众包平台中存在一类垃圾工人，他们为了获取奖励或破坏众包流程，会对诚实请求者发布的任务提交大量随机且错误的答案。例如，在百度问答中一些圾工人会在不同问题下提交相同答案，这些答案质量往往不高。这种行为无疑会降低其他用户的积极性，以至于平台失败。
 
@@ -12,9 +13,14 @@
 ***众包信任网络（Crowdsourcing Trust Network，CTN）：一个由请求者和工人构建的二分图。如果工人在请求者发布的任务下提交了答案，则该工人和请求者之间存在连接。***
 
 下图是一个众包信任网络的例子：
-![众包信任网络](paper2/CTN.png)
+![众包信任网络](https://github.com/hana-ZH/Paper-Reading/blob/master/paper2/CTN.png)
 
+图中w代表工人，r代表请求者，请求者只能和工人相连，而不能请求者和请求者连接或者是工人和工人连接，图中请求者和工人之间的边上有权重--直接信任DT。
 
+***直接信任（Direct Trust，DT）：表示直接相连的工人与请求者之间的信任关系，即请求者发布的所有任务中，工人的答案采纳率。***
+例如，如果工人w1向请求者r3提交了5个答案，其中只有3个答案被r3所采纳，那么两者之间的DT值就是3/5。也就是说它代表的是w1相对与r3的一个答案采纳率。
+
+总的来说众包信任网络就是由请求者和工人以及他们之间的直接信任关系所组成的网络。
 
 A. Crowdsourcing Trust Network (CTN)
 A worker links to a requester if the worker has submitted one or more answers in the HITs published by the requester. On each edge that links such a worker and a requester, we calculate the answer approval rate to reflect the Direct Trust (DT) between them.
