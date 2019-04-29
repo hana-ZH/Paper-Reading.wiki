@@ -6,20 +6,20 @@
 
 这两种方法都能在一定程度上抵御上述攻击，但是基于声誉的方法不能检测出那些勾结同伙提高声誉的工人，而基于验证的方法在面对大量具有伪造的“良好”声誉的垃圾工人时，需要耗费大量时间进行验证。
 
-因此，本文分析了三种垃圾工人勾结同伙的威胁模型，并提出了一种基于信任向量的防御方法--**CrowdDefense**。
+因此，本文分析了三种垃圾工人勾结同伙的威胁模型，并提出了一种基于信任向量的防御方法--CrowdDefense。
 
 # 三种威胁模型
 作者首先构建了一个众包信任网络来帮助理解和分析三种威胁模型。
 ## 众包信任网络
 
-***众包信任网络（Crowdsourcing Trust Network，CTN）：一个由请求者和工人构建的二分图。如果工人在请求者发布的任务下提交了答案，则该工人和请求者之间存在连接。***
+> 众包信任网络（Crowdsourcing Trust Network，CTN）：一个由请求者和工人构建的二分图。如果工人在请求者发布的任务下提交了答案，则该工人和请求者之间存在连接。
 
 下图是一个众包信任网络的例子：
 ![众包信任网络](https://github.com/hana-ZH/Paper-Reading/blob/master/paper2/CTN.png)
 
 图中w代表工人，r代表请求者，请求者只能和工人相连，而不能请求者和请求者连接或者是工人和工人连接，图中请求者和工人之间的边上有权重--直接信任DT。
 
-***直接信任（Direct Trust，DT）：表示直接相连的工人与请求者之间的信任关系，即请求者发布的所有任务中，工人的答案采纳率。***
+> 直接信任（Direct Trust，DT）：表示直接相连的工人与请求者之间的信任关系，即请求者发布的所有任务中，工人的答案采纳率。
 ![DT值计算公式](https://github.com/hana-ZH/Paper-Reading/blob/master/paper2/DT值.png)
 
 例如，如果工人w1向请求者r3提交了5个答案，其中只有3个答案被r3所采纳，那么两者之间的DT值就是3/5。也就是说它代表的是w1相对与r3的一个答案采纳率。
@@ -40,31 +40,28 @@
 简单来说，垃圾请求者发布的所有任务都是事先确定了答案的，他们将答案透露给了垃圾工人或灰色工人，并且只采纳这两类工人的答案，而对其他工人的答案不予理睬，以此提升垃圾工人与垃圾请求者之间的DT值，达到提升声誉的目的。
 
 ## 三类威胁
+垃圾工人三类同伙组成形成了以下三种威胁模式。
 * 模式A：垃圾工人+垃圾请求者
 * 模式B：垃圾工人+垃圾请求者+灰色请求者
 * 模式C：垃圾工人+垃圾请求者+灰色请求者+灰色工人
 ### 模式A
+![模式A](https://github.com/hana-ZH/Paper-Reading/blob/master/paper2/模式A.png)
 
-C. Three Threat Patterns in Crowdsourcing
-根据上面分析的三类同伙，本文提出了三种威胁模型。
-1）Threat Pattern A (Collusion with Spam Requesters): A spam worker continuously transacts with spam re- questers in shadow HITs to maintain a good reputation. After it, the spam worker continuously submits random and erroneous answers in the HITs published by an honest requester. However, one characteristic of such a spam worker is that he/she cannot link to other honest requesters via any edge with a high DT value.
-垃圾工人通过伙同垃圾请求者来提高声誉，然后垃圾工人可对诚实请求者发布的HIT提交重复且错误的答案。弱点：与直接连接的诚实请求者的DT值很小，垃圾工人和垃圾请求者形成了孤岛，容易被检测出来。
-如图所示：红色标注的w5是垃圾工人，r5是垃圾请求者，w5通过伙同r5（w5事先知道答案/r5只采纳w5的答案）得到高DT值以提升声誉。与之相反，与r5直接连接的诚实工人w4因为提交的答案不被采纳，所以他的DT值很低。如果只考虑声誉的话，与w5直接连接的诚实请求者r2、r4将选择相信他并允许他提交答案。但是w5作为垃圾工人会提交大量重复且错误的答案，所以w5与r2、r4之间的DT值很小。如果w5参加了更多的shadow任务获得了高的采纳率，那么间接连接的诚实请求者r1和r3也会选择相信他并让他提交答案。 （连接：链路上的DT值都大于阈值。直接连接：两点之间的路径长度为1且DT大于阈值，如r4与w2。间接连接：两者之间的路径长度大于1且路径上的所有DT大于阈值，如r4与w1。）
+如图所示，红色标注的w5是垃圾工人，r5是垃圾请求者。由于r5只发布灰色任务提升w5和r5之间的DT值，从而提升声誉。而诚实工人w4因为提交的答案不被r5所采纳，所以w4和r5之间的DT值很低。如果是基于声誉的防御方法的话，由于w5具有高声誉值，与他相连的诚实请求者r2和r4回选择相信他并允许他提交答案。但是，w5作为垃圾工人会提交大量重复且错误的答案给r2和r4，以至于w5与r2、r4之间的DT值很小，远小于阈值。如果w5参加更多的灰色任务获得了更高的DT值以提升声誉，那么与它间接连接的诚实请求者r1和r3也会因为他的高声誉值选择相信他并让他提交答案。总之，基于声誉的方法是难以抵御威胁模式A的。
 
+但是，模式A存在一个弊端，垃圾工人和垃圾请求者会形成一个孤岛。孤岛内垃圾工人和垃圾请求者形成的边上的DT值很高，如DT（r5，w5），而与孤岛相连的边上的DT值远小于阈值，如DT（r2，w5）、DT（r4，w5）、DT（r5，w4）。这种孤岛很容易被检测出来。因此本文提出了威胁模式B，模式B是在模式A的基础上加入了灰色请求者。
+### 模式B
+![模式B](https://github.com/hana-ZH/Paper-Reading/blob/master/paper2/模式B.png)
 
+如图所示，灰色标注的r4是一个灰色请求者，他既发布灰色任务又发布普通任务。在r4发布的灰色任务中，w5获得了较高采纳率，使得r4与w5之间的DT值很高从而一定程度上提升了w5的声誉值；在r4发布的普通任务中，r4会正常采纳诚实工人w2的答案，所以w2与r4之间的DT值正常。因为r4直接与一些诚实工人以较高的DT值相连，如r2，通过灰色请求者r4，垃圾工人w5间接连接了其他诚实请求者r1、r2、r3。灰色请求者的存在打破了垃圾工人w5和垃圾请求者r5之间形成的孤岛，增加了垃圾工人被检测出来的难度。
 
+但是，模式B存在一个弊端，垃圾请求者r5由于只采纳垃圾工人的答案，而对诚实工人不予理睬。使得与r5连接的边中只有DT（r5，w5）很高，而其他DT值远小于阈值，这使得垃圾请求者很容易检测出来。由此，本文提出了威胁模式C，模式C是在模式B的基础上加入了灰色工人。
 
-
-
-
-
-
-
+### 模式C
+![模式C](https://github.com/hana-ZH/Paper-Reading/blob/master/paper2/模式C.png)
 
 
-
-2）Threat Pattern B (Collusion with Spam Requesters and Grey Requesters): A spam worker transacts with both spam requesters and grey requesters in shadow HITs to boost his/her reputation. As a grey requester directly links to some honest workers via edges with high DT values, it indirectly links spam workers with honest participants by approving the spam workers’ answers in shadow HITs. With the assistances of grey requesters, spam workers and spam requesters can avoid forming a small clique that can be easily detected.（帮助垃圾工人以较高DT间接连接诚实工人）
-如图所示：垃圾工人w5余灰色请求者r4勾结，r4通过发布shadow任务提高w5的采纳率。因为r4直接与一些诚实工人以较高的DT值（如w2）相连，通过灰色请求者垃圾工人w5间接连接了其他诚实请求者r1、r2、r3。避免威胁模式A中垃圾工人和垃圾请求者形成了孤岛，容易被检测出来的问题。
+如图所示：垃圾工人w5余灰色请求者r4勾结，r4通过发布shadow任务提高w5的采纳率。因为
 
 
 
@@ -82,20 +79,6 @@ C. Three Threat Patterns in Crowdsourcing
 3) Threat Pattern C (Collusion with Spam Requesters,Grey Requesters and Grey Workers): A spam worker firstly boosts his/her reputations by transacting with both spam requesters and grey requesters in shadow HITs. Moreover, grey workers collude with a spam worker, which can deeply conceal the spam worker. Such a spam worker indirectly links to other honest requesters via both grey requesters and grey workers, which makes itself be extremely hard to be discovered.（避免垃圾工人和同伙-垃圾请求者被发现）
 垃圾工人通过伙同垃圾请求者和灰色请求者发布的shadow任务提高声誉。灰色工人伙同垃圾请求者，避免垃圾请求者发布只采纳垃圾工人答案的情况。如图所示：垃圾请求者r5不仅采纳垃圾工人w5、还采纳灰色工人w6，对应的DT都很高。避免通过发现垃圾请求者后找到垃圾工人的情况，进一步加大了发现垃圾工人的难度。
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 诚实工人通过大量含有高DT值边的信任路径间接连接到其他诚实用户，而垃圾工人可信路径的数目是一定的，并且路径上的DT值不稳定。因此，本文参考一个工人与一个请求者信任路径上的DT值来推断它们之间的信任关系。根据一个工人与不同请求者之间的信任关系，来判断该工人的可信度。
 
 TRUST VECTOR-BASED THREAT DEFENSE
@@ -103,28 +86,9 @@ TRUST VECTOR-BASED THREAT DEFENSE
 In a CTN, each trust path linking a requester and a worker contains the trust information between the requester and the worker. We term the trust information as Trust Trace (TT).
 在众包信任网络中，连接了一个请求者和一个工人的信任路径包含了它们之间的信任信息，我们将这个信任信息叫做信任跟踪（TT）。
 
-
-
-
-
-
-
-
-
-
 从ri到wj有多条路径，如果路径上所有的DT值都大于阈值，则用第一个式子计算，否则用第二个式子计算。例如：从r1到w2的一条路径上所有DT值都大于阈值，那么TT采用第一个式子计算
 
-
-
-
-
-
-
 TT（r1，w2）= （DT（r1，w1）+ DT（w1，r2）+ DT（r2，w2））/ 3
-
-
-
-
 
 这条r1到w2的路径上存在DT小于阈值，采用第二个式子计算TT值：
 TT（r1，w2）= -（DT（r1，w1）+ DT（w1，r2））/ 2
@@ -146,17 +110,6 @@ As a spam worker can only increase its SOTs between himself/herself and accompli
 垃圾工作者不能提高所有请求着的SOT值，体现在WTV里就是这三部分不可能都高。
 
 
-
-
-
-
-
-
-
-
-
-
-
 策略：计算所有工人的WTV向量，然后分别计算三个特征的均值，选择WTV值都高于均值的工人作为可信工人。
 
 EXPERIMENTS
@@ -165,67 +118,14 @@ EXPERIMENTS
 与先进的三个方法进行对比：CrowdTrust（考虑HITs任务类型和回报）、H2010e（考虑工人的长短期信誉）、AMT（考虑答案的全局采纳率）
 实验一：
 
-
-
-
-
-
-
-
-
 诚实工人240人，垃圾工人60人。 4:1
 随着同伙数量的增加，各个算法得到的工人集合中诚实工人和垃圾工人的比例
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 蓝色部分是本文提出的算法，其他颜色是对比的算法。可以看到这三种算法挑选出来的工人集合中诚实工人和垃圾工人的比例接近4:1，这和模拟的数据集中的比例是一致的。说明这三种算法没有考虑到垃圾工人勾结同伙提高声誉的情况，无法抵御A、B、C三种攻击。而本文提出的算法在这方面效果很好，挑选的垃圾工人占比很小。
 
 实验二：
 
-
-
-
-
-
-
-
 随着垃圾工人数量的增加，看本文算法挑选诚实工人的有效性。
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 可以看出该算法比较稳定。
 
